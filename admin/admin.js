@@ -9,8 +9,28 @@ function iso(s){const m=String(s||"").match(/^(\d{1,2})\s+(\S+)\s+(\d{4})$/);ret
 function display(s){const [y,m,d]=s.split("-");return Number(d)+" "+months[Number(m)-1]+" "+y;}
 async function api(method="GET",body){
  const response=await fetch(endpoint+(method==="GET"?"?ref=main":""),{method,cache:"no-store",redirect:"error",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});
- if(!response.ok)throw Error("GitHub: HTTP "+response.status+(response.status===409||response.status===422?" — возможен конфликт изменений. Войди заново и повтори.":""));
+ if(!response.ok)throw Object.assign(Error("GitHub: HTTP "+response.status),{status:response.status});
  return response.json();
+}
+async function readReviews(){
+ const f=await api();const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content),c=>c.charCodeAt(0))));
+ if(!Array.isArray(data)||!data.every(r=>r&&typeof r.author==="string"&&typeof r.text==="string"))throw Error("Некорректный JSON");
+ if(!f.sha)throw Error("Отсутствует SHA файла");
+ return {data,sha:f.sha};
+}
+async function refreshAfterConflict(){
+ const {data,sha:fileSha}=await readReviews();
+ if(selected>=0){
+  // Индекс мог измениться. Переносим выбор только при однозначном совпадении.
+  const original=JSON.stringify(rows[selected]);
+  const matches=r=>JSON.stringify(r)===original;
+  if(rows.filter(matches).length!==1||data.filter(matches).length!==1){
+   return msg("save-message","Отзыв изменён, удалён или найдено несколько совпадений. Скопируйте черновик перед перезагрузкой и сверьте версии.",true);
+  }
+  selected=data.findIndex(matches);
+ }
+ rows=data;sha=fileSha;render();
+ msg("save-message","Список обновлён. Правки остались в форме. Проверьте данные и повторите действие.",true);
 }
 function render(){
  $("item-count").textContent=rows.length;
@@ -34,9 +54,8 @@ function logout(){token="";rows=[];sha="";$("token").value="";$("editor-form").r
 function lock(v){busy=v;document.querySelectorAll("button,input,textarea,select").forEach(el=>el.disabled=v);}
 $("login-form").addEventListener("submit",async e=>{
  e.preventDefault();if(busy)return;token=$("token").value.trim();$("token").value="";lock(true);msg("login-message","Проверяем доступ…");
- try{const f=await api();const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content),c=>c.charCodeAt(0))));
- if(!Array.isArray(data)||!data.every(r=>r&&typeof r.author==="string"&&typeof r.text==="string"))throw Error("Некорректный JSON");
- rows=data;sha=f.sha;show("login-view",false);show("app-view",true);show("logout",true);$("user-label").textContent="GitHub";closeEditor();msg("login-message","");
+ try{const {data,sha:fileSha}=await readReviews();
+ rows=data;sha=fileSha;show("login-view",false);show("app-view",true);show("logout",true);$("user-label").textContent="GitHub";closeEditor();msg("login-message","");
  }catch(e){token="";msg("login-message",e.message,true);}finally{lock(false);}
 });
 async function save(next,commit){
@@ -45,7 +64,13 @@ async function save(next,commit){
  const bytes=new TextEncoder().encode(JSON.stringify(next,null,2)+"\n");let binary="";for(const b of bytes)binary+=String.fromCharCode(b);
  const result=await api("PUT",{message:commit,content:btoa(binary),sha,branch:"main"});
  sha=result.content.sha;rows=next;render();msg("save-message","Сохранено в GitHub. Публикация запускается автоматически.");return true;
- }catch(e){msg("save-message",e.message,true);return false;}finally{lock(false);}
+ }catch(e){
+  if(e.status===409){
+   try{await refreshAfterConflict();}
+   catch(err){msg("save-message","Не удалось обновить список. Правки остались в форме. "+err.message,true);}
+  }else msg("save-message",e.message,true);
+  return false;
+ }finally{lock(false);}
 }
 $("editor-form").addEventListener("submit",async e=>{
  e.preventDefault();if(busy)return;
