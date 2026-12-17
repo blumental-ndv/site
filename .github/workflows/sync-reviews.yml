@@ -97,15 +97,6 @@ jobs:
               const m = String(value || '').match(/^(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)\s+(\d{4})$/i);
               return m ? Number(m[3]) * 10000 + (months.indexOf(m[2].toLowerCase()) + 1) * 100 + Number(m[1]) : 0;
             }
-            // Keep GitHub-only entries until the same review appears in the admin panel.
-            const existing = JSON.parse(fs.readFileSync('reviews.json', 'utf8'));
-            for (const item of existing) {
-              if (item.manual !== true || !item.author || !item.text) continue;
-              if (!reviews.some(r => r.author === item.author && r.date === item.date)) {
-                reviews.push(item);
-              }
-            }
-
             reviews.sort((a, b) => dateKey(b.date) - dateKey(a.date));
             fs.writeFileSync('reviews.json', JSON.stringify(reviews, null, 2) + '\n', 'utf8');
             console.log('Prepared ' + reviews.length + ' published reviews.');
