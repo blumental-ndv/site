@@ -44,13 +44,47 @@
     const years=[...new Set(cards.map(c=>c.dataset.year||"Без даты"))].sort((a,b)=>a==="Без даты"?1:b==="Без даты"?-1:Number(b)-Number(a));
     nav.replaceChildren(...["Все",...years].map((year,i)=>{const a=document.createElement("a");a.href="#";a.className="reviews-year-link"+(i===0?" active":"");a.textContent=year==="Все"?"Все годы":year;a.setAttribute("aria-current",i===0?"true":"false");a.addEventListener("click",e=>{e.preventDefault();cards.forEach(c=>c.hidden=year!=="Все"&&c.dataset.year!==year);nav.querySelectorAll(".reviews-year-link").forEach(x=>{const active=x===a;x.classList.toggle("active",active);x.setAttribute("aria-current",active?"true":"false");});});return a;}));
   }
+  function compactReview(card) {
+    const quote = card.querySelector('.review-text');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'review-toggle';
+    toggle.hidden = true;
+    quote.after(toggle);
+
+    function setExpanded(expanded) {
+      quote.classList.toggle('compact', !expanded);
+      toggle.textContent = expanded ? 'Свернуть ↑' : 'Читать полностью ↓';
+      toggle.setAttribute('aria-expanded', String(expanded));
+    }
+    function measure() {
+      if (quote.classList.contains('compact')) {
+        toggle.hidden = quote.scrollHeight <= quote.clientHeight + 1;
+      }
+    }
+    toggle.onclick = () => {
+      const expand = quote.classList.contains('compact');
+      setExpanded(expand);
+      if (!expand && card.getBoundingClientRect().top < 0) card.scrollIntoView({block:'center'});
+    };
+    setExpanded(false);
+    measure();
+    new ResizeObserver(measure).observe(quote);
+    document.fonts.ready.then(measure);
+  }
+
   async function loadReviews() {
     const full=document.querySelector(".all-reviews-grid"),home=document.querySelector(".reviews-grid"); if(!full&&!home)return;
     try {
       const response=await fetch("reviews.json",{cache:"no-cache"}); if(!response.ok)throw new Error("HTTP "+response.status);
       const raw=await response.json(); const reviews=(Array.isArray(raw)?raw:[]).filter(x=>x&&x.author&&x.text).sort((a,b)=>dateValue(b.date)-dateValue(a.date));
       if(full){full.replaceChildren(...reviews.map(createReviewCard));if(!reviews.length){const p=document.createElement("p");p.className="review-meta";p.textContent="Пока нет опубликованных отзывов.";full.append(p);}else buildYearNavigation(full);}
-      if(home)home.replaceChildren(...reviews.slice(0,3).map(createReviewCard));
+      if (home) {
+        home.replaceChildren(...reviews.slice(0, 3).map(createReviewCard));
+        const count = document.getElementById('review-count');
+        if (count) count.textContent = '· ' + reviews.length;
+        home.querySelectorAll('.review-card').forEach(compactReview);
+      }
     } catch(error) {console.error("Не удалось загрузить reviews.json",error);const msg="Отзывы временно не удалось загрузить.";if(full)full.textContent=msg;if(home)home.textContent=msg;}
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",loadReviews,{once:true});else loadReviews();
