@@ -1521,3 +1521,11 @@ html:has(#full-review[open]) { overflow: hidden; }
 #filter-panel .reviews-year-nav { gap: 6px; padding: 6px 0; }
 #apply-filters { background: var(--gold); color: var(--bg-dark); font-weight: 700; margin-top: 8px; }
 #apply-filters:disabled { opacity: .7; cursor: default; }
+
+.review-byline {
+    text-align: center;
+    font-size: .9rem;
+    color: var(--text-muted);
+    text-wrap: balance;
+}
+.review-contact .reviews-person-photo { width: 84px; height: 84px; }
