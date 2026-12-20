@@ -1302,11 +1302,11 @@ footer {
     margin-bottom: 8px;
     cursor: pointer;
 }
-.hero-actions { gap: 8px; }
-.hero-actions .nav-item { gap: 8px; padding: 10px 14px; }
+.hero-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hero-actions .nav-item { justify-content: center; gap: 8px; padding: 10px 6px; }
 @media (max-width: 500px) {
     .hero-actions .nav-item {
-        flex: 1 0 auto;
+        min-width: 0;
         flex-direction: column;
         gap: 5px;
         padding: 10px 6px;
@@ -1314,8 +1314,11 @@ footer {
     }
 }
 
+.hero .subtitle { margin-bottom: 0; }
+.hero-actions .nav-text { min-width: 0; overflow-wrap: anywhere; }
+#phone-btn { max-width: 100%; overflow-wrap: anywhere; }
 .hero-offer {
-    margin: 14px 0 18px;
+    margin: 10px 0 18px;
     font-size: 1rem;
     line-height: 1.5;
     text-wrap: balance;
