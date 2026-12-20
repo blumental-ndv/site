@@ -15,7 +15,7 @@
     if (published.getDate() !== day || published > today) return false;
 
     // Если такого дня в граничном месяце нет, берём последний день месяца.
-    const start = new Date(today.getFullYear(), today.getMonth() - 3, 1);
+    const start = new Date(today.getFullYear(), today.getMonth() - 2, 1);
     const lastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0);
     start.setDate(Math.min(today.getDate(), lastDay.getDate()));
     return published >= start;
