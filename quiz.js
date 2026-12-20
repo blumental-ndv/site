@@ -6,6 +6,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const dots = Array.from(card.querySelectorAll('.quiz-dot'));
     const answers = { rooms: '', purpose: '', mortgage: '', budget: '', timeline: '' };
     let channel = 'telegram';
+    card.addEventListener("restart", () => {
+        card.querySelectorAll(".selected.quiz-option").forEach(b => b.classList.remove("selected"));
+        goToStep(1);
+    });
 
     function goToStep(n) {
         steps.forEach((step) => {

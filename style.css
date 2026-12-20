@@ -1282,3 +1282,60 @@ footer {
 }
 
 
+
+.promise { margin: 14px 0; line-height: 1.55; }
+.pick, .estimate, .expand {
+    display: inline-block;
+    font: inherit;
+    font-weight: 600;
+    color: var(--gold);
+    background: transparent;
+    border: 0;
+    padding: 12px 0;
+    text-decoration: none;
+    cursor: pointer;
+}
+.pick {
+    background: var(--gold);
+    color: var(--bg-dark);
+    border-radius: 12px;
+    padding: 14px 19px;
+}
+.pick:hover { background: #f0bf89; }
+.estimate { margin-inline: 12px; }
+#count, .panel small, #chosen { color: var(--gold); }
+.panel {
+    display: grid;
+    gap: 18px;
+    padding: clamp(16px,4vw,32px);
+    border-radius: 20px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    line-height: 1.55;
+    margin-bottom: 24px;
+}
+.story { justify-items: start; }
+.story p, .story h2 { margin: 0; }
+#calc input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 6px;
+    color: inherit;
+    background: var(--bg-dark);
+    border: 1px solid #586276;
+    border-radius: 10px;
+    padding: 12px;
+    font: inherit;
+}
+#calc output { font-size: clamp(22px,4vw,32px); font-weight: 700; }
+#calc small { color: #b6c3d6; }
+@media(min-width: 600px) {
+    #calc { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    #calc > :not(label) { grid-column: 1/-1; }
+}
+#selection, #estimate, .review-card { scroll-margin-top: 90px; }
+.review-text.compact { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0; }
+.expand { font-size: 14px; margin-bottom: 10px; }
+.review-card.linked-review { border-color: var(--gold); }
+.expand[hidden], #custom-budget[hidden] { display: none; }

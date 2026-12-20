@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+    <meta name="robots" content="noindex, nofollow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Блюменталь Ольга — эксперт по новостройкам в Санкт-Петербурге и Ленинградской области</title>
@@ -37,6 +38,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script defer src="buyer.js"></script>
 </head>
 <body>
     <!-- Задний неоновый фон (эффект глубокого свечения) -->
@@ -53,6 +55,9 @@
                 <h1>Блюменталь<br><span class="accent-text">Ольга</span></h1>
                 <p class="subtitle">Эксперт по новостройкам в Санкт-Петербурге и Ленинградской области</p>
                 <br> 
+                <p class="promise">Подбор без комиссии для покупателя. Договор напрямую с застройщиком.</p>
+                <a class="pick" href="#selection">Подобрать квартиру →</a>
+                <a class="estimate" href="#estimate">Рассчитать бюджет</a>
                 <div class="hero-actions">
                     <div id="phone-container" class="nav-item phone-block">
                         <span class="icon icon-svg">
@@ -121,7 +126,7 @@
 <section class="reviews-section">
     <div class="reviews-container">
         <div class="sticky-sentinel"></div>
-        <h2 class="reviews-title">Отзывы клиентов</h2>
+        <h2 class="reviews-title">Отзывы клиентов <span id="count"></span></h2>
         <div class="reviews-grid">
             <!-- Карточка отзыва 1 -->
             <div class="review-card">
@@ -322,17 +327,27 @@
                 </div>
         </section>
     
-        <!-- КЕЙСЫ КЛИЕНТОВ (временно скрыто — раздел ещё в работе, чтобы вернуть, раскомментируйте блок ниже)
         <section class="section-block">
-            <div class="sticky-sentinel"></div>
             <h2 class="section-title">Кейсы клиентов</h2>
-            <p class="about-desc">Реальные примеры того, какие квартиры удалось подобрать клиентам: планировки, стоимость и условия ипотеки.</p>
-            <p><a href="cases.html" class="review-link">Смотреть кейсы →</a></p>
+            <p class="about-desc">Как выбирали первую квартиру, сравнивали локации и подбирали банк. Три истории по отзывам клиентов.</p>
+            <a class="review-link" href="cases.html">Читать истории →</a>
         </section>
-        -->
 
-        <!-- КВИЗ ПОДБОРА КВАРТИРЫ -->
-        <section class="section-block">
+        <section class="section-block" id="estimate">
+            <h2 class="section-title">Какую квартиру я могу купить?</h2>
+            <form id="calc" class="panel">
+                <label>Платёж в месяц, ₽<input name="payment" type="number" min="1" max="10000000" value="40000" required></label>
+                <label>Первый взнос, ₽<input name="deposit" type="number" min="0" max="1000000000" value="2000000" required></label>
+                <label>Ставка в год, %<input name="rate" type="number" step="0.01" min="0" max="100" value="6" required></label>
+                <label>Срок, лет<input name="years" type="number" min="1" max="40" value="30" required></label>
+                <output aria-live="polite"></output>
+                <small>Ориентировочная стоимость с учётом взноса. Расчёт с равными ежемесячными платежами, без страховок и комиссий. Ставка приведена для примера. Решение принимает банк.</small>
+                <button class="pick">Подобрать с этим бюджетом →</button>
+            </form>
+        </section>
+
+        <section id="selection" class="section-block">
+            <p id="chosen" hidden></p>
             <div class="sticky-sentinel"></div>
             <h2 class="section-title">Подбор квартиры</h2>
             <div class="quiz-card" id="quiz-card">
@@ -384,6 +399,7 @@
                 <div class="quiz-step" data-step="4">
                     <p class="quiz-subtitle">Какой бюджет рассматриваете?</p>
                     <div class="quiz-options">
+                        <button type="button" class="quiz-option" id="custom-budget" data-field="budget" hidden></button>
                         <button type="button" class="quiz-option" data-field="budget" data-value="до 6 млн ₽">До 6 млн ₽</button>
                         <button type="button" class="quiz-option" data-field="budget" data-value="6–10 млн ₽">6–10 млн ₽</button>
                         <button type="button" class="quiz-option" data-field="budget" data-value="10–15 млн ₽">10–15 млн ₽</button>
