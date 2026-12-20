@@ -121,7 +121,7 @@
         const closed = text.classList.toggle('compact');
         button.textContent = closed ? 'Читать полностью ↓' : 'Свернуть ↑';
         button.setAttribute('aria-expanded', String(!closed));
-        if (closed && card.getBoundingClientRect().top < document.querySelector('.reviews-sticky-bar').offsetHeight) {
+        if (closed && card.getBoundingClientRect().top < 64) {
           card.scrollIntoView({block:'start'});
         }
       };
@@ -129,23 +129,32 @@
     });
 
     const selected = {year: '', source: ''};
+    const bar = document.getElementById('review-bar');
+    const trigger = document.getElementById('show-filters');
+    const panel = document.getElementById('filter-panel');
+    const apply = document.getElementById('apply-filters');
+    const rating = tools.querySelector('#score').textContent;
+    if (rating) document.getElementById('bar-rating').textContent =
+      tools.querySelector('#score-stars').textContent + ' ' + rating;
+    const matches = (card, state) => (!state.year || card.dataset.year === state.year) &&
+      (!state.source || card.dataset.source === state.source);
+
     function filter() {
+      trigger.classList.toggle('filtered', Boolean(selected.year || selected.source));
       let count = 0;
       for (const card of cards) {
-        card.hidden = Boolean((selected.year && card.dataset.year !== selected.year) ||
-          (selected.source && card.dataset.source !== selected.source));
+        card.hidden = !matches(card, selected);
         if (!card.hidden) count++;
       }
       tools.querySelector('#results').textContent = count ? 'Показано ' + count + ' из ' + cards.length :
         'Нет отзывов. Выберите другой год или источник.';
     }
-    function group(id, key, values, all) {
-      const row = tools.querySelector(id);
+    function group(row, key, values, all, state, update) {
       for (const value of ['', ...values]) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'reviews-year-link';
-        button.setAttribute('aria-pressed', String(!value));
+        button.setAttribute('aria-pressed', String(state[key] === value));
         const icon = key === 'source' && sources.get(value);
         if (icon) button.append(icon.cloneNode());
         button.append(value || all);
@@ -156,16 +165,70 @@
           button.append(count);
         }
         button.onclick = () => {
-          selected[key] = value;
+          state[key] = value;
           for (const sibling of row.children) sibling.setAttribute('aria-pressed', String(sibling === button));
-          filter();
+          update();
         };
         row.append(button);
       }
     }
-    group('#sources', 'source', sources.keys(), 'Все');
-    group('#years', 'year', new Set(cards.map(c => c.dataset.year)), 'Все годы');
+    function renderGroups(container, state, update) {
+      const [sourceRow, yearRow] = container.querySelectorAll('.reviews-year-nav');
+      sourceRow.replaceChildren();
+      yearRow.replaceChildren();
+      group(sourceRow, 'source', sources.keys(), 'Все', state, update);
+      group(yearRow, 'year', new Set(cards.map(c => c.dataset.year)), 'Все годы', state, update);
+    }
+    renderGroups(tools, selected, filter);
     filter();
+
+    const pending = {};
+    function updateCount() {
+      const count = cards.filter(card => matches(card, pending)).length;
+      apply.disabled = !count;
+      apply.textContent = count ? 'Показать ' + reviewLabel(count) : 'Нет отзывов — измените фильтры';
+    }
+    function closePanel() {
+      panel.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+    trigger.onclick = () => {
+      if (!panel.hidden) return closePanel();
+      Object.assign(pending, selected);
+      renderGroups(panel, pending, updateCount);
+      updateCount();
+      panel.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+    };
+    apply.onclick = () => {
+      Object.assign(selected, pending);
+      closePanel();
+      renderGroups(tools, selected, filter);
+      filter();
+      const first = list.querySelector('article:not([hidden])');
+      first.tabIndex = -1;
+      first.focus({preventScroll:true});
+      first.scrollIntoView({block:'start', behavior:'instant'});
+    };
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        closePanel();
+        trigger.focus();
+      }
+    });
+    function dismiss(event) {
+      if (!bar.contains(event.target)) closePanel();
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    const header = document.querySelector('.reviews-sticky-bar');
+    function updateBar() {
+      bar.hidden = window.scrollY < header.offsetHeight;
+      if (bar.hidden) closePanel();
+    }
+    window.addEventListener('scroll', updateBar, {passive:true});
+    window.addEventListener('resize', updateBar);
+    updateBar();
     const top = document.getElementById('to-top');
     const updateTop = () => { top.hidden = window.scrollY < window.innerHeight; };
     window.addEventListener('scroll', updateTop, {passive:true});

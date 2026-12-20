@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=reviews3">
+    <link rel="stylesheet" href="style.css?v=reviews4">
 </head>
 <body>
     <!-- Задний неоновый фон (эффект глубокого свечения) -->
@@ -49,6 +49,19 @@
         </div>
         <h1 class="reviews-sticky-title">Отзывы клиентов</h1>
     </div>
+
+    <nav id="review-bar" hidden aria-label="Навигация по отзывам">
+        <div class="bar-row">
+            <a href="index.html">← На главную</a>
+            <span id="bar-rating"></span>
+            <button type="button" id="show-filters" aria-expanded="false" aria-controls="filter-panel">Фильтры</button>
+        </div>
+        <div id="filter-panel" hidden>
+            <div class="reviews-year-nav" role="group" aria-label="Источник"></div>
+            <div class="reviews-year-nav" role="group" aria-label="Год"></div>
+            <button type="button" id="apply-filters" aria-live="polite"></button>
+        </div>
+    </nav>
 
     <main class="container reviews-page-main">
         <section id="review-tools" hidden aria-label="Рейтинг и фильтры">
@@ -112,6 +125,6 @@
 
     
     <script src="phone.js"></script>
-    <script src="reviews.js?v=reviews3"></script>
+    <script src="reviews.js?v=reviews4"></script>
 </body>
 </html>
