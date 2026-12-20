@@ -48,8 +48,8 @@ document.addEventListener('DOMContentLoaded', () => {
             fineprint.innerHTML = `Нажимая кнопку, вы даёте ${consentLink}. Сообщение откроется в Telegram — ничего никуда автоматически не отправляется без вашего подтверждения.`;
             submitBtn.textContent = 'Получить подборку →';
         } else {
-            fineprint.innerHTML = `Нажимая кнопку, вы даёте ${consentLink}. Max пока не поддерживает готовые сообщения по ссылке — мы скопируем текст заявки в буфер обмена, откроется чат в Max, вставьте текст туда (Ctrl+V / long-tap → Вставить).`;
-            submitBtn.textContent = 'Скопировать заявку и открыть Max →';
+            fineprint.innerHTML = `Нажимая кнопку, вы даёте ${consentLink}. В MAX выберите чат с Ольгой Блюменталь, проверьте сообщение и нажмите «Отправить».`;
+            submitBtn.textContent = 'Выбрать чат в MAX →';
         }
     }
 
@@ -69,23 +69,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Всплывающее уведомление (тост)
-    function showToast(message) {
-        let toast = document.getElementById('quiz-toast');
-        if (!toast) {
-            toast = document.createElement('div');
-            toast.id = 'quiz-toast';
-            toast.className = 'quiz-toast';
-            document.body.appendChild(toast);
-        }
-        toast.textContent = message;
-        toast.classList.add('visible');
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => {
-            toast.classList.remove('visible');
-        }, 2500);
-    }
-
     // Финальная отправка
     const form = document.getElementById('quiz-form');
     if (form) {
@@ -96,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const phone = document.getElementById('quiz-phone').value.trim();
 
             const lines = [
-                'Здравствуйте! Прошла(-ел) квиз на сайте, хочу подобрать квартиру.',
+                'Здравствуйте! Хочу подобрать квартиру. Мои пожелания с сайта blumental-ndv.ru:',
                 answers.rooms ? `Интересует: ${answers.rooms}` : '',
                 answers.purpose ? `Цель: ${answers.purpose}` : '',
                 answers.mortgage ? `Ипотека: ${answers.mortgage}` : '',
@@ -106,23 +89,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 phone ? `Телефон: ${phone}` : ''
             ].filter(Boolean).join('\n');
 
-            if (channel === 'telegram') {
-                // У Telegram есть поддержка готового текста в ссылке — подставляем напрямую
-                const url = `https://t.me/olya_blume?text=${encodeURIComponent(lines)}`;
-                window.open(url, '_blank');
-            } else {
-                // Max пока не поддерживает текст в диплинке — копируем в буфер и открываем чат отдельно
-                const maxUrl = 'https://max.ru/u/f9LHodD0cOKD9Wfy5uiVw2rCFxE56XOKsM2zfkwny18IveR99Hzgg6xTbGc';
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(lines)
-                        .then(() => showToast('Текст скопирован!'))
-                        .catch(() => showToast('Не удалось скопировать — скопируйте текст вручную'));
-                } else {
-                    showToast('Не удалось скопировать — скопируйте текст вручную');
-                }
-                window.open(maxUrl, '_blank');
-            }
+            const destination = channel === 'max'
+                ? 'https://max.ru/:share'
+                : 'https://t.me/olya_blume';
+            window.open(destination + '?text=' + encodeURIComponent(lines), '_blank', 'noopener,noreferrer');
         });
     }
 });
-
