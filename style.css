@@ -2,6 +2,8 @@
    ОСНОВНЫЕ ПЕРЕМЕННЫЕ И ШРИФТЫ
    ========================================================================== */
 :root {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     --bg-dark: #0a0f1d;
     --card-bg: rgba(255, 255, 255, 0.03);
     --card-border: rgba(255, 255, 255, 0.07);
@@ -145,7 +147,7 @@ body {
     margin-bottom: 10px;
     position: relative;
     padding-left: 25px;
-    color: var(--text-muted);
+    color: var(--text-main);
 }
 
 .features li::before {
