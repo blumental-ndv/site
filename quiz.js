@@ -41,15 +41,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const fineprint = document.getElementById('quiz-fineprint');
     const submitBtn = card.querySelector('.quiz-submit');
 
+    const maxUrl = document.querySelector('.hero-actions a.max').href;
+    const manual = document.getElementById('max-manual');
+    const draft = manual.querySelector('textarea');
+    manual.querySelector('a').href = maxUrl;
+    function clearDraft() {
+        manual.hidden = true;
+        draft.value = '';
+    }
+    card.addEventListener('input', clearDraft);
+    card.addEventListener('restart', clearDraft);
+    card.querySelectorAll('.quiz-back').forEach(btn => btn.addEventListener('click', clearDraft));
+
     function updateChannelUI() {
+        clearDraft();
         channelButtons.forEach((b) => b.classList.toggle('selected', b.dataset.channel === channel));
         const consentLink = '<a href="privacy.html" target="_blank">согласие на обработку персональных данных</a>';
         if (channel === 'telegram') {
             fineprint.innerHTML = `Нажимая кнопку, вы даёте ${consentLink}. Сообщение откроется в Telegram — ничего никуда автоматически не отправляется без вашего подтверждения.`;
             submitBtn.textContent = 'Получить подборку →';
         } else {
-            fineprint.innerHTML = `Нажимая кнопку, вы даёте ${consentLink}. В MAX выберите чат с Ольгой Блюменталь, проверьте сообщение и нажмите «Отправить».`;
-            submitBtn.textContent = 'Выбрать чат в MAX →';
+            fineprint.innerHTML = `Нажимая кнопку, вы даёте ${consentLink}. Сайт скопирует заявку и откроет чат Ольги. В MAX нажмите «Вставить», затем «Отправить».`;
+            submitBtn.textContent = 'Скопировать и открыть MAX →';
         }
     }
 
@@ -72,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Финальная отправка
     const form = document.getElementById('quiz-form');
     if (form) {
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
 
             const name = document.getElementById('quiz-name').value.trim();
@@ -89,10 +102,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 phone ? `Телефон: ${phone}` : ''
             ].filter(Boolean).join('\n');
 
-            const destination = channel === 'max'
-                ? 'https://max.ru/:share'
-                : 'https://t.me/olya_blume';
-            window.open(destination + '?text=' + encodeURIComponent(lines), '_blank', 'noopener,noreferrer');
+            if (channel === 'telegram') {
+                window.open('https://t.me/olya_blume?text=' + encodeURIComponent(lines), '_blank', 'noopener,noreferrer');
+                return;
+            }
+
+            clearDraft();
+            try {
+                await navigator.clipboard.writeText(lines);
+            } catch {
+                draft.value = lines;
+                manual.hidden = false;
+                draft.focus();
+                draft.select();
+                return;
+            }
+            window.location.assign(maxUrl);
         });
     }
 });
