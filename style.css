@@ -974,6 +974,233 @@ footer {
     opacity: 0.7;    /* Легкая прозрачность для мягкости */
 }
 
+/* ==========================================================================
+   КВИЗ ПОДБОРА КВАРТИРЫ
+   ========================================================================== */
+.quiz-card {
+    background: var(--card-bg);
+    border: 1px solid var(--gold);
+    box-shadow: 0 0 25px var(--gold-glow);
+    border-radius: 20px;
+    padding: 30px;
+}
+
+.quiz-progress {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.quiz-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--card-border);
+    transition: background 0.2s ease;
+}
+
+.quiz-dot.active {
+    background: var(--gold);
+}
+
+.quiz-step {
+    display: none;
+    text-align: center;
+}
+
+.quiz-step.active {
+    display: block;
+}
+
+.quiz-subtitle {
+    font-size: 1rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    margin-bottom: 20px;
+}
+
+.quiz-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.quiz-option {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--card-border);
+    color: var(--text-main);
+    padding: 12px 22px;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.quiz-option:hover {
+    border-color: var(--gold);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.quiz-option.selected {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0a0f1d;
+}
+
+.quiz-back {
+    display: block;
+    margin: 20px auto 0;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.quiz-back:hover {
+    color: var(--gold);
+}
+
+.quiz-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 340px;
+    margin: 0 auto;
+}
+
+.quiz-channel-select {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.quiz-channel-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--card-border);
+    color: var(--text-muted);
+    padding: 9px 18px;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.quiz-channel-option:hover {
+    border-color: var(--gold);
+}
+
+.quiz-channel-option.selected {
+    border-color: var(--gold);
+    background: rgba(223, 168, 108, 0.1);
+    color: #ffffff;
+}
+
+.quiz-input {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--card-border);
+    color: var(--text-main);
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+.quiz-input:focus {
+    outline: none;
+    border-color: var(--gold);
+}
+
+.quiz-input::placeholder {
+    color: var(--text-muted);
+}
+
+.quiz-submit {
+    background: linear-gradient(to right, var(--gold), #c98f57);
+    border: none;
+    color: #0a0f1d;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.quiz-submit:hover {
+    opacity: 0.9;
+}
+
+.quiz-fineprint {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    opacity: 0.7;
+    margin-top: 14px;
+    max-width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.quiz-fineprint a {
+    color: var(--gold);
+    text-decoration: underline;
+}
+
+.quiz-fineprint a:hover {
+    color: #ffffff;
+}
+
+/* Всплывающее уведомление (тост) */
+.quiz-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translate(-50%, 20px);
+    background: var(--gold);
+    color: #0a0f1d;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 12px 24px;
+    border-radius: 30px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 100;
+}
+
+.quiz-toast.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+@media (max-width: 600px) {
+    .quiz-card {
+        padding: 22px 18px;
+    }
+    .quiz-question {
+        font-size: 1.1rem;
+    }
+    .quiz-option {
+        padding: 10px 16px;
+        font-size: 0.9rem;
+    }
+}
+
+
 /* Курсор для кликабельной плашки телефона (сама плашка теперь div, а не ссылка) */
 .phone-block {
     cursor: pointer;
@@ -1055,60 +1282,3 @@ footer {
 }
 
 
-
-.promise { margin: 14px 0; line-height: 1.55; }
-.pick, .estimate, .expand {
-    display: inline-block;
-    font: inherit;
-    font-weight: 600;
-    color: var(--gold);
-    background: transparent;
-    border: 0;
-    padding: 12px 0;
-    text-decoration: none;
-    cursor: pointer;
-}
-.pick {
-    background: var(--gold);
-    color: var(--bg-dark);
-    border-radius: 12px;
-    padding: 14px 19px;
-}
-.pick:hover { background: #f0bf89; }
-.estimate { margin-inline: 12px; }
-#count, .panel small { color: var(--gold); }
-.panel {
-    display: grid;
-    gap: 18px;
-    padding: clamp(16px,4vw,32px);
-    border-radius: 20px;
-    border: 1px solid var(--card-border);
-    background: var(--card-bg);
-    line-height: 1.55;
-    margin-bottom: 24px;
-}
-.story { justify-items: start; }
-.story p, .story h2 { margin: 0; }
-#calc input {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    margin-top: 6px;
-    color: inherit;
-    background: var(--bg-dark);
-    border: 1px solid #586276;
-    border-radius: 10px;
-    padding: 12px;
-    font: inherit;
-}
-#calc output { font-size: clamp(22px,4vw,32px); font-weight: 700; }
-#calc small { color: #b6c3d6; }
-@media(min-width: 600px) {
-    #calc { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    #calc > :not(label) { grid-column: 1/-1; }
-}
-#contact, #estimate, .review-card { scroll-margin-top: 90px; }
-.review-text.compact { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0; }
-.expand { font-size: 14px; margin-bottom: 10px; }
-.review-card.linked-review { border-color: var(--gold); }
-.expand[hidden] { display: none; }
