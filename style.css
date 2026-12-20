@@ -1282,3 +1282,34 @@ footer {
 }
 
 
+
+#review-count { color: var(--gold); }
+.reviews-grid .review-text.compact {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
+    margin-bottom: 0;
+}
+.review-toggle {
+    background: transparent;
+    border: 0;
+    color: var(--gold);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 0;
+    margin-bottom: 8px;
+    cursor: pointer;
+}
+.hero-actions { gap: 8px; }
+.hero-actions .nav-item { gap: 8px; padding: 10px 14px; }
+@media (max-width: 500px) {
+    .hero-actions .nav-item {
+        flex: 1 0 auto;
+        flex-direction: column;
+        gap: 5px;
+        padding: 10px 6px;
+        font-size: 14px;
+    }
+}
