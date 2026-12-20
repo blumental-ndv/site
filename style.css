@@ -1350,7 +1350,7 @@ footer {
 }
 .review-summary span { color: var(--gold); font-weight: 700; }
 .review-summary:hover, .review-toggle:hover { text-decoration: underline; }
-.features { margin-top: 12px; }
+.hero .hero-offer { margin-bottom: 0; }
 .contacts-nav .nav-text { min-width: 0; overflow-wrap: anywhere; }
 .contacts-nav .nav-item { padding: 16px; gap: 12px; }
 .contacts-nav .nav-text strong { text-transform: none; font-size: 1rem; }
