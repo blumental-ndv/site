@@ -18,19 +18,16 @@ document.addEventListener('click', e => {
     if (el.closest('#phone-container')) goal('show_phone');
     if (el.hostname === 't.me') goal('telegram');
     if (el.hostname === 'max.ru') goal('max');
-    if (el.hash === '#selection') goal('start_selection');
     if (el.pathname?.endsWith('/cases.html')) goal('cases');
     if (el.pathname?.endsWith('/reviews.html')) goal('reviews');
-    if (el.matches('.quiz-option')) goal('quiz_step_' + el.closest('.quiz-step').dataset.step);
     if (el.matches('.expand[aria-expanded=false]')) goal('read_review');
 }, true);
-document.querySelector('#quiz-form')?.addEventListener('submit', () => goal('prepare_message'));
 
 const calc = document.querySelector('#calc');
 if (calc) {
+    calc.addEventListener("submit", event => event.preventDefault());
     const money = n => n.toLocaleString('ru-RU') + ' ₽';
     const result = calc.querySelector('output');
-    const chosen = document.querySelector('#chosen');
     function calculate() {
         if (!calc.checkValidity()) {
             result.textContent = 'Проверьте значения полей';
@@ -47,18 +44,4 @@ if (calc) {
     calculate();
     calc.addEventListener('input', calculate);
     calc.addEventListener('input', () => goal('calculate'), {once:true});
-    calc.addEventListener('submit', e => {
-        e.preventDefault();
-        const budget = calculate();
-        if (!budget) return;
-        goal('use_budget');
-        const option = document.querySelector('#custom-budget');
-        option.hidden = false;
-        option.dataset.value = option.textContent = 'До ' + budget;
-        chosen.hidden = false;
-        chosen.textContent = 'Ваш расчёт — до ' + budget + '. Подтвердите или измените бюджет на шаге 4.';
-        document.querySelector('#quiz-card').dispatchEvent(new Event('restart'));
-        location.hash = 'selection';
-        document.querySelector('#selection').scrollIntoView();
-    });
 }
