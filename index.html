@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=footer1">
+    <link rel="stylesheet" href="style.css?v=portrait1">
 </head>
 <body>
     <!-- Задний неоновый фон (эффект глубокого свечения) -->
@@ -44,10 +44,9 @@
 
   <header class="hero">
         <div class="container hero-layout">
-            <div class="hero-avatar">
-                <!-- Замените "photo.jpg" на имя вашего реального файла с фотографией -->
+            <button type="button" class="hero-avatar" aria-label="Увеличить фото Ольги Блюменталь" aria-haspopup="dialog">
                 <img src="photo.jpg" alt="Ольга Блюменталь">
-            </div>
+            </button>
             <div class="hero-content">
                 <span class="badge">С 2014 года на рынке недвижимости</span>
                 <h1>Блюменталь<br><span class="accent-text">Ольга</span></h1>
@@ -511,6 +510,18 @@
 <script src="phone.js"></script>
 <script src="quiz.js"></script>
 <script src="sticky-headers.js"></script>
+
+<dialog id="portrait" aria-label="Фото Ольги Блюменталь">
+    <img src="photo.jpg" alt="Ольга Блюменталь">
+    <form method="dialog"><button aria-label="Закрыть фото" autofocus>×</button></form>
+</dialog>
+<script>
+    const portrait = document.getElementById('portrait');
+    document.querySelector('.hero-avatar').addEventListener('click', () => portrait.showModal());
+    portrait.addEventListener('click', event => {
+        if (event.target === portrait) portrait.close();
+    });
+</script>
 
 <dialog id="full-review" aria-label="Отзыв клиента">
     <form method="dialog"><button autofocus>Закрыть ×</button></form>

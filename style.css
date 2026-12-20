@@ -1552,3 +1552,36 @@ html:has(#full-review[open]) { overflow: hidden; }
 .reviews-home:hover, .reviews-home:focus-visible {
     background: rgba(223, 168, 108, .12);
 }
+
+button.hero-avatar { border: 0; cursor: zoom-in; }
+button.hero-avatar img { display: block; }
+html:has(#portrait[open]) { overflow: hidden; }
+#portrait {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: var(--bg-dark);
+    max-width: none;
+    max-height: none;
+}
+#portrait::backdrop { background: rgba(3, 8, 18, .88); }
+#portrait img {
+    display: block;
+    max-width: 94vw;
+    max-height: 94vh;
+    max-height: 94dvh;
+}
+#portrait button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(3, 8, 18, .75);
+    color: white;
+    font: 28px/1 sans-serif;
+    cursor: pointer;
+}
