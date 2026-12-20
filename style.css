@@ -440,7 +440,22 @@ footer {
     border-color: rgba(223, 168, 108, 0.3);
 }
 
+.review-badge {
+    margin-left: auto;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(232, 173, 100, 0.13);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
 .review-stars {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
     color: var(--gold);
     font-size: 18px;
     margin-bottom: 10px;

@@ -5,11 +5,33 @@
     const m=String(value||"").match(/^(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)\s+(\d{4})$/i);
     return m ? Number(m[3])*10000+(months.indexOf(m[2].toLowerCase())+1)*100+Number(m[1]) : 0;
   }
+  function isRecentReview(value, today = new Date()) {
+    const key = dateValue(value);
+    if (!key) return false;
+    const year = Math.floor(key / 10000);
+    const month = Math.floor(key / 100) % 100 - 1;
+    const day = key % 100;
+    const published = new Date(year, month, day);
+    if (published.getDate() !== day || published > today) return false;
+
+    // Если такого дня в граничном месяце нет, берём последний день месяца.
+    const start = new Date(today.getFullYear(), today.getMonth() - 3, 1);
+    const lastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0);
+    start.setDate(Math.min(today.getDate(), lastDay.getDate()));
+    return published >= start;
+  }
+
   function createReviewCard(p) {
     const card=document.createElement("article"); card.className="review-card";
     const y=String(p.date||"").match(/(20\d{2})/); card.dataset.year=y?y[1]:"Без даты";
     const content=document.createElement("div"),stars=document.createElement("div"); stars.className="review-stars";
     const rating=Math.max(1,Math.min(5,Number(p.rating)||5)); stars.textContent="★".repeat(rating)+"☆".repeat(5-rating);
+    if (isRecentReview(p.date)) {
+      const badge = document.createElement("span");
+      badge.className = "review-badge";
+      badge.textContent = "новый отзыв";
+      stars.append(badge);
+    }
     const quote=document.createElement("p"); quote.className="review-text"; quote.textContent=p.text||""; content.append(stars,quote);
     const details=document.createElement("div"),author=document.createElement("strong"); author.className="review-author"; author.textContent=p.author||"Клиент";
     const meta=document.createElement("span"); meta.className="review-meta"; meta.textContent=[p.source||"Клиент",p.date].filter(Boolean).join(", "); details.append(author,meta);
