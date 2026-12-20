@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=dialog1">
 </head>
 <body>
     <!-- Задний неоновый фон (эффект глубокого свечения) -->
@@ -87,6 +87,7 @@
                         </div>
                     </a>
                 </div>
+                <a class="review-summary" href="#reviews" hidden></a>
             </div>
         </div>
     </header>
@@ -96,20 +97,20 @@
         <section class="section-block">
             <div class="sticky-sentinel"></div>
             <h2 class="section-title">Обо мне</h2>
-            <p class="about-desc">В недвижимости c 2014 года. За это время изучила рынок изнутри: работала в самых крупных агентствах недвижимости и отделах продаж застройщиков, провела множество сделок. Теперь я использую этот опыт, чтобы помогать вам.</p>
-            <p>Что входит в мои услуги:</p>
+            <p class="about-desc">С 2014 года работаю в недвижимости. В агентствах и отделах продаж застройщиков я увидела, как устроена сделка с обеих сторон. Теперь помогаю вам сравнить предложения и выбрать квартиру.</p>
+            <p><strong>Как я помогаю</strong></p>
             <ul class="features">
-                <br>
-                <li><b>Полный цикл:</b> подбор вариантов именно под вашу ситуацию, честная оценка плюсов и минусов ЖК, подбор выгодных условий покупки (рассрочки, ипотеки), а также показы и полное сопровождение процесса документооборота. </li>
-                <li><b>Объективность:</b> застройщик хвалит только свой объект. Я даю экспертную оценку всему рынку и подсвечиваю «подводные камни».</li>
-                <li><b>Прямая сделка:</b> вы заключаете договор напрямую с выбранной строительной компанией. При этом мы можем рассмотреть и обсудить абсолютно любую стройку. Я не привязана к конкретным застройщикам и сотрудничаю со всеми, но не всех рекомендую. Все цены, условия покупки, акции и ассортимент едины. </li>
-                <li><b>Бесплатно для вас:</b> мои услуги оплачивает застройщик. Это сложившаяся практика рынка, при которой покупатель получает профессионального защитника своих интересов без комиссии.</li>
+                <li><b>Подбор квартиры.</b> Учитываю ваш бюджет, планы и пожелания к району и планировке.</li>
+                <li><b>Сравнение ЖК.</b> Объясняю плюсы и минусы каждого варианта.</li>
+                <li><b>Условия покупки.</b> Сравниваю ипотеку, рассрочку и предложения застройщиков.</li>
+                <li><b>Сопровождение.</b> Организую показы и помогаю с документами до подписания договора.</li>
+                <li><b>Без комиссии для вас.</b> Мои услуги оплачивает застройщик.</li>
             </ul>
         </section>
 
 
 <!-- Блок «Отзывы обо мне» -->
-<section class="reviews-section">
+<section class="reviews-section" id="reviews">
     <div class="reviews-container">
         <div class="sticky-sentinel"></div>
         <h2 class="reviews-title">Отзывы клиентов <span id="review-count"></span></h2>
@@ -309,7 +310,7 @@
                         </div>
                     </div>
                    
-                    <p class="reviews-more"><a href="reviews.html" class="reviews-cta-btn">Смотреть больше отзывов →</a></p>
+                    <p class="reviews-more"><a href="reviews.html" class="reviews-cta-btn">Все отзывы →</a></p>
                 </div>
         </section>
     
@@ -441,7 +442,7 @@
         <!-- КОНТАКТЫ -->
         <section class="section-block">
             <div class="sticky-sentinel"></div>
-            <h2 class="section-title">Прочие контакты</h2>
+            <h2 class="section-title">Будем на связи</h2>
             <div class="contacts-nav">
               
                 <a href="https://t.me/blumental_ndv" target="_blank" class="nav-item telegram">
@@ -452,8 +453,8 @@
                         </svg>
                     </span>
                     <div class="nav-text">
-                        <strong>Telegram канал</strong>
-                        <span>@blumental_ndv</span>
+                        <strong>Telegram-канал</strong>
+                        <span>Обзоры новостроек ↗</span>
                     </div>
                 </a>
                
@@ -472,27 +473,18 @@
                         </svg>
                     </span>
                     <div class="nav-text">
-                        <strong>Email</strong>
+                        <strong>Электронная почта</strong>
                         <span>blumental.ndv@yandex.ru</span>
                     </div>
                 </a>
 
                     <a href="https://max.ru/channel_blumental_ndv" target="_blank" class="nav-item max">
                     <span class="icon icon-svg">
-                        <svg viewBox="0 0 240 240" width="26" height="26" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="maxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#5B57F2"/>
-                                    <stop offset="100%" stop-color="#B84DE0"/>
-                                </linearGradient>
-                            </defs>
-                            <circle cx="120" cy="120" r="120" fill="url(#maxGrad)"/>
-                            <path fill="#ffffff" d="M120 58c-35.3 0-64 25.4-64 56.7 0 18.5 10 35 25.6 45.4-1 8.4-4 18-9.4 26.7-1.4 2.3.7 5.1 3.3 4.4 13.6-3.6 25-10 32.8-15.7 3.8.6 7.7.9 11.7.9 35.3 0 64-25.4 64-56.7S155.3 58 120 58Z"/>
-                        </svg>
+                        <img src="max.svg" alt="" width="26" height="26">
                     </span>
                     <div class="nav-text">
                         <strong>Канал в MAX</strong>
-                        <span>channel_blumental_ndv</span>
+                        <span>Новости недвижимости ↗</span>
                     </div>
                 </a>
             </div>
@@ -520,7 +512,11 @@
 <script src="quiz.js"></script>
 <script src="sticky-headers.js"></script>
 
-<script src="reviews.js"></script>
+<dialog id="full-review" aria-label="Отзыв клиента">
+    <form method="dialog"><button autofocus>Закрыть ×</button></form>
+    <div class="review-body"></div>
+</dialog>
+<script src="reviews.js?v=dialog1"></script>
 
 </body>
 </html>

@@ -35,7 +35,31 @@
     const quote=document.createElement("p"); quote.className="review-text"; quote.textContent=p.text||""; content.append(stars,quote);
     const details=document.createElement("div"),author=document.createElement("strong"); author.className="review-author"; author.textContent=p.author||"Клиент";
     const meta=document.createElement("span"); meta.className="review-meta"; meta.textContent=[p.source||"Клиент",p.date].filter(Boolean).join(", "); details.append(author,meta);
-    if(p.source_url){try{const u=new URL(p.source_url);if(u.protocol==="https:"||u.protocol==="http:"){const a=document.createElement("a");a.className="review-link";a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=p.source&&p.source!=="Источник"?"Проверить на "+p.source+" →":"Источник отзыва →";details.append(a);}}catch(_){}}
+    if (p.source_url) {
+      let url;
+      try { url = new URL(p.source_url); } catch { /* Отзыв останется без ссылки. */ }
+      if (url && ['https:', 'http:'].includes(url.protocol)) {
+        const link = document.createElement('a');
+        link.className = 'review-link';
+        link.href = url.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const source = new Map([
+          ['yandex.ru', ['yandex.ico', 'Яндекс Карты']],
+          ['monopolist-ndv.ru', ['monopolist.ico', 'Монополист']]
+        ]).get(url.hostname.replace(/^www\./, ''));
+        if (source) {
+          const icon = new Image(16, 16);
+          icon.src = source[0];
+          icon.alt = '';
+          link.append(icon, source[1] + ' ↗');
+          link.setAttribute('aria-label', 'Открыть источник отзыва — ' + source[1]);
+        } else {
+          link.textContent = (p.source || 'Источник отзыва') + ' ↗';
+        }
+        details.append(link);
+      }
+    }
     card.append(content,details); return card;
   }
   function buildYearNavigation(list) {
@@ -52,22 +76,22 @@
     toggle.hidden = true;
     quote.after(toggle);
 
-    function setExpanded(expanded) {
-      quote.classList.toggle('compact', !expanded);
-      toggle.textContent = expanded ? 'Свернуть ↑' : 'Читать полностью ↓';
-      toggle.setAttribute('aria-expanded', String(expanded));
-    }
-    function measure() {
-      if (quote.classList.contains('compact')) {
-        toggle.hidden = quote.scrollHeight <= quote.clientHeight + 1;
-      }
-    }
+    const dialog = document.getElementById('full-review');
+    if (!dialog?.showModal) return toggle.remove();
+    quote.classList.add('compact');
+    toggle.textContent = 'Читать полностью →';
+    toggle.setAttribute('aria-haspopup', 'dialog');
     toggle.onclick = () => {
-      const expand = quote.classList.contains('compact');
-      setExpanded(expand);
-      if (!expand && card.getBoundingClientRect().top < 0) card.scrollIntoView({block:'center'});
+      const body = dialog.querySelector('.review-body');
+      body.replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
+      body.querySelector('.review-toggle').remove();
+      body.querySelector('.review-text').classList.remove('compact');
+      dialog.showModal();
+      body.scrollTop = 0;
     };
-    setExpanded(false);
+    function measure() {
+      toggle.hidden = quote.scrollHeight <= quote.clientHeight + 1;
+    }
     measure();
     new ResizeObserver(measure).observe(quote);
     document.fonts.ready.then(measure);
@@ -83,6 +107,28 @@
         home.replaceChildren(...reviews.slice(0, 3).map(createReviewCard));
         const count = document.getElementById('review-count');
         if (count) count.textContent = '· ' + reviews.length;
+        const dialog = document.getElementById('full-review');
+        if (dialog) dialog.onclick = event => {
+          if (event.target === dialog) dialog.close();
+        };
+        const summary = document.querySelector('.review-summary');
+        if (summary && reviews.length) {
+          const n = reviews.length;
+          const forms = {one: 'отзыв', few: 'отзыва', many: 'отзывов'};
+          const label = n + ' ' + forms[new Intl.PluralRules('ru').select(n)];
+          const scores = reviews.map(r => Number(r.rating)).filter(v => v >= 1 && v <= 5);
+          if (scores.length) {
+            const average = scores.reduce((sum, v) => sum + v, 0) / scores.length;
+            const stars = document.createElement('span');
+            stars.textContent = '★'.repeat(Math.floor(average)) + ' ' + average.toFixed(1).replace('.', ',');
+            stars.setAttribute('aria-hidden', 'true');
+            summary.setAttribute('aria-label', 'Оценка на сайте ' + average.toFixed(1).replace('.', ',') + ' из 5. ' + label);
+            summary.append(stars);
+          }
+          summary.append(label + ' ↓');
+          summary.hidden = false;
+          document.querySelector('.reviews-cta-btn').textContent = 'Все ' + label + ' →';
+        }
         home.querySelectorAll('.review-card').forEach(compactReview);
       }
     } catch(error) {console.error("Не удалось загрузить reviews.json",error);const msg="Отзывы временно не удалось загрузить.";if(full)full.textContent=msg;if(home)home.textContent=msg;}
