@@ -1313,3 +1313,14 @@ footer {
         font-size: 14px;
     }
 }
+
+.hero-offer {
+    margin: 14px 0 18px;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-wrap: balance;
+}
+
+.hero-offer strong {
+    color: var(--gold);
+}
