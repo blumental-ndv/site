@@ -1394,3 +1394,82 @@ html:has(#full-review[open]) { overflow: hidden; }
     margin-right: 6px;
     vertical-align: middle;
 }
+
+.reviews-page-main { max-width: 1000px; }
+#review-tools { text-align: center; padding-top: 20px; }
+.rating-line, .review-card header, .review-contact {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+#score { font-size: 2rem; }
+#score-stars { color: var(--gold); letter-spacing: 2px; }
+#total, #results { color: var(--text-muted); font-size: 14px; }
+#results { margin: 10px 0 0; }
+#review-tools .reviews-year-nav { padding: 10px 0 0; gap: 8px; }
+#review-tools button {
+    background: var(--card-bg);
+    font-family: inherit;
+    cursor: pointer;
+    gap: 6px;
+    color: var(--text-main);
+    padding: 8px 13px;
+    min-height: 40px;
+}
+#review-tools button span { color: var(--text-muted); }
+#review-tools button[aria-pressed=true], #review-tools button:hover {
+    background: var(--gold-glow);
+    border-color: var(--gold);
+    color: var(--gold);
+}
+.reviews-page-main .all-reviews-grid {
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px 0 24px;
+}
+.all-reviews-grid .review-card {
+    width: 100% !important;
+    min-width: 0;
+    max-width: none;
+    padding: clamp(18px, 3vw, 26px);
+    scroll-margin-top: 145px;
+    overflow-wrap: anywhere;
+}
+.review-card header { justify-content: space-between; margin-bottom: 4px; }
+.all-reviews-grid .review-stars { font-size: 16px; }
+.all-reviews-grid .review-meta { margin: 0; }
+.all-reviews-grid .review-text { white-space: pre-line; font-style: normal; font-size: 1rem; }
+.all-reviews-grid .review-text.compact {
+    display: -webkit-box;
+    -webkit-line-clamp: 7;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.all-reviews-grid .review-toggle { margin: -10px 0 4px; }
+.all-reviews-grid .review-link { display: inline-flex; align-items: center; min-height: 32px; }
+.review-contact { flex-direction: column; padding: 24px 0; text-align: center; border-top: 1px solid var(--card-border); }
+.review-contact .hero-actions { width: min(100%, 560px); }
+#to-top {
+    position: fixed;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    z-index: 20;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #101b2c;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    font-size: 22px;
+    cursor: pointer;
+}
+@media (max-width: 759px) {
+    .reviews-page-main { padding: 0 14px; }
+    .reviews-page-main .all-reviews-grid { grid-template-columns: 1fr; gap: 14px; }
+    #sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #review-tools button { padding: 6px; font-size: 13px; min-width: 0; }
+    #years button { flex: 1 0 auto; }
+    #to-top { right: 5px; }
+}

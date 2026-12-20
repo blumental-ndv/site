@@ -67,11 +67,113 @@
     }
     card.append(content,details); return card;
   }
-  function buildYearNavigation(list) {
-    if(!list)return; const cards=[...list.querySelectorAll(".review-card")]; if(!cards.length)return;
-    let nav=document.querySelector(".reviews-year-nav"); if(!nav){nav=document.createElement("nav");nav.className="reviews-year-nav";nav.setAttribute("aria-label","Навигация по годам отзывов");list.parentNode.insertBefore(nav,list);}
-    const years=[...new Set(cards.map(c=>c.dataset.year||"Без даты"))].sort((a,b)=>a==="Без даты"?1:b==="Без даты"?-1:Number(b)-Number(a));
-    nav.replaceChildren(...["Все",...years].map((year,i)=>{const a=document.createElement("a");a.href="#";a.className="reviews-year-link"+(i===0?" active":"");a.textContent=year==="Все"?"Все годы":year;a.setAttribute("aria-current",i===0?"true":"false");a.addEventListener("click",e=>{e.preventDefault();cards.forEach(c=>c.hidden=year!=="Все"&&c.dataset.year!==year);nav.querySelectorAll(".reviews-year-link").forEach(x=>{const active=x===a;x.classList.toggle("active",active);x.setAttribute("aria-current",active?"true":"false");});});return a;}));
+  function reviewLabel(n) {
+    const forms = {one: 'отзыв', few: 'отзыва', many: 'отзывов'};
+    return n + ' ' + forms[new Intl.PluralRules('ru').select(n)];
+  }
+
+  function setupPage(list, reviews) {
+    const cards = Array.from(list.children);
+    const tools = document.getElementById('review-tools');
+    tools.hidden = false;
+    const scores = reviews.map(r => Number(r.rating)).filter(v => v >= 1 && v <= 5);
+    if (scores.length) {
+      const avg = scores.reduce((sum, v) => sum + v, 0) / scores.length;
+      tools.querySelector('#score').textContent = avg.toFixed(1).replace('.', ',');
+      tools.querySelector('#score-stars').textContent = '★'.repeat(Math.floor(avg));
+    }
+    tools.querySelector('#total').textContent = reviewLabel(cards.length) + ' на сайте';
+    const sources = new Map();
+    const observer = new ResizeObserver(entries => {
+      for (const {target} of entries) {
+        if (target.clientHeight && target.classList.contains('compact')) {
+          target.nextElementSibling.hidden = target.scrollHeight <= target.clientHeight + 1;
+        }
+      }
+    });
+    cards.forEach((card, i) => {
+      const link = card.querySelector('.review-link');
+      const source = link?.textContent.replace(' ↗', '') || reviews[i].source || 'Другие';
+      card.dataset.source = source;
+      if (!sources.get(source)) sources.set(source, link?.querySelector('img'));
+      const author = card.querySelector('.review-author');
+      const date = card.querySelector('.review-meta');
+      date.textContent = reviews[i].date || '';
+      const stars = card.querySelector('.review-stars');
+      const badge = stars.querySelector('.review-badge');
+      const head = document.createElement('header');
+      head.append(author);
+      if (badge) head.append(badge);
+      stars.append(date);
+      card.prepend(head);
+      const text = card.querySelector('.review-text');
+      text.id = 'text-' + i;
+      text.classList.add('compact');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'review-toggle';
+      button.hidden = true;
+      button.setAttribute('aria-controls', text.id);
+      button.setAttribute('aria-expanded', 'false');
+      button.textContent = 'Читать полностью ↓';
+      text.after(button);
+      button.onclick = () => {
+        const closed = text.classList.toggle('compact');
+        button.textContent = closed ? 'Читать полностью ↓' : 'Свернуть ↑';
+        button.setAttribute('aria-expanded', String(!closed));
+        if (closed && card.getBoundingClientRect().top < document.querySelector('.reviews-sticky-bar').offsetHeight) {
+          card.scrollIntoView({block:'start'});
+        }
+      };
+      observer.observe(text);
+    });
+
+    const selected = {year: '', source: ''};
+    function filter() {
+      let count = 0;
+      for (const card of cards) {
+        card.hidden = Boolean((selected.year && card.dataset.year !== selected.year) ||
+          (selected.source && card.dataset.source !== selected.source));
+        if (!card.hidden) count++;
+      }
+      tools.querySelector('#results').textContent = count ? 'Показано ' + count + ' из ' + cards.length :
+        'Нет отзывов. Выберите другой год или источник.';
+    }
+    function group(id, key, values, all) {
+      const row = tools.querySelector(id);
+      for (const value of ['', ...values]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'reviews-year-link';
+        button.setAttribute('aria-pressed', String(!value));
+        const icon = key === 'source' && sources.get(value);
+        if (icon) button.append(icon.cloneNode());
+        button.append(value || all);
+        if (key === 'source') {
+          const n = cards.filter(c => !value || c.dataset.source === value).length;
+          const count = document.createElement('span');
+          count.textContent = n;
+          button.append(count);
+        }
+        button.onclick = () => {
+          selected[key] = value;
+          for (const sibling of row.children) sibling.setAttribute('aria-pressed', String(sibling === button));
+          filter();
+        };
+        row.append(button);
+      }
+    }
+    group('#sources', 'source', sources.keys(), 'Все');
+    group('#years', 'year', new Set(cards.map(c => c.dataset.year)), 'Все годы');
+    filter();
+    const top = document.getElementById('to-top');
+    const updateTop = () => { top.hidden = window.scrollY < window.innerHeight; };
+    window.addEventListener('scroll', updateTop, {passive:true});
+    updateTop();
+    top.onclick = () => {
+      tools.querySelector('button').focus({preventScroll:true});
+      window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    };
   }
   function compactReview(card) {
     const quote = card.querySelector('.review-text');
@@ -107,7 +209,7 @@
     try {
       const response=await fetch("reviews.json",{cache:"no-cache"}); if(!response.ok)throw new Error("HTTP "+response.status);
       const raw=await response.json(); const reviews=(Array.isArray(raw)?raw:[]).filter(x=>x&&x.author&&x.text).sort((a,b)=>dateValue(b.date)-dateValue(a.date));
-      if(full){full.replaceChildren(...reviews.map(createReviewCard));if(!reviews.length){const p=document.createElement("p");p.className="review-meta";p.textContent="Пока нет опубликованных отзывов.";full.append(p);}else buildYearNavigation(full);}
+      if(full){full.replaceChildren(...reviews.map(createReviewCard));if(!reviews.length){const p=document.createElement("p");p.className="review-meta";p.textContent="Пока нет опубликованных отзывов.";full.append(p);}else if (document.getElementById("review-tools")) setupPage(full, reviews);}
       if (home) {
         home.replaceChildren(...reviews.slice(0, 3).map(createReviewCard));
         const count = document.getElementById('review-count');
@@ -119,8 +221,7 @@
         const summary = document.querySelector('.review-summary');
         if (summary && reviews.length) {
           const n = reviews.length;
-          const forms = {one: 'отзыв', few: 'отзыва', many: 'отзывов'};
-          const label = n + ' ' + forms[new Intl.PluralRules('ru').select(n)];
+          const label = reviewLabel(n);
           const scores = reviews.map(r => Number(r.rating)).filter(v => v >= 1 && v <= 5);
           if (scores.length) {
             const average = scores.reduce((sum, v) => sum + v, 0) / scores.length;
