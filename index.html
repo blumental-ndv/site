@@ -422,7 +422,7 @@
 
                 <!-- Шаг 6 — контакты -->
                 <div class="quiz-step" data-step="6">
-                    <p class="quiz-subtitle">Куда отправить заявку? Имя и телефон по желанию.</p>
+                    <p class="quiz-subtitle">Куда отправить заявку? Укажите имя и телефон. Оба поля обязательны.</p>
 
                     <div class="quiz-channel-select">
                         <button type="button" class="quiz-channel-option selected" data-channel="telegram">
@@ -452,8 +452,8 @@
                     </div>
 
                     <form class="quiz-form" id="quiz-form">
-                        <input type="text" id="quiz-name" class="quiz-input" placeholder="Ваше имя" autocomplete="name">
-                        <input type="tel" id="quiz-phone" class="quiz-input" placeholder="Телефон" autocomplete="tel">
+                        <input type="text" id="quiz-name" required pattern=".*\S.*" title="Введите имя" aria-label="Ваше имя" class="quiz-input" placeholder="Ваше имя" autocomplete="name">
+                        <input type="tel" id="quiz-phone" required pattern=".*[0-9].*" title="Введите номер телефона" aria-label="Телефон" class="quiz-input" placeholder="Телефон" autocomplete="tel">
                         <button type="submit" class="quiz-submit">Получить подборку →</button>
                     </form>
                     <p class="quiz-fineprint" id="quiz-fineprint">Нажимая кнопку, вы даёте <a href="privacy.html" target="_blank">согласие на обработку персональных данных</a>. Сообщение откроется в Telegram — ничего никуда автоматически не отправляется без вашего подтверждения.</p>
