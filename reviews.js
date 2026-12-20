@@ -35,9 +35,13 @@
     const quote=document.createElement("p"); quote.className="review-text"; quote.textContent=p.text||""; content.append(stars,quote);
     const details=document.createElement("div"),author=document.createElement("strong"); author.className="review-author"; author.textContent=p.author||"Клиент";
     const meta=document.createElement("span"); meta.className="review-meta"; meta.textContent=[p.source||"Клиент",p.date].filter(Boolean).join(", "); details.append(author,meta);
-    if (p.source_url) {
+    // При повторном экспорте из Supabase поле ссылки может снова оказаться пустым.
+    const original = p.author === 'Елизавета Л.' && p.date === '7 августа 2026' &&
+      p.source === 'Яндекс.Карты' ? "https://yandex.ru/maps/org/37728408368/reviews/?reviews%5BpublicId%5D=hjq8vanpn6m1pq7wzz4cpujjm0" : '';
+    const sourceUrl = p.source_url || original;
+    if (sourceUrl) {
       let url;
-      try { url = new URL(p.source_url); } catch { /* Отзыв останется без ссылки. */ }
+      try { url = new URL(sourceUrl); } catch { /* Отзыв останется без ссылки. */ }
       if (url && ['https:', 'http:'].includes(url.protocol)) {
         const link = document.createElement('a');
         link.className = 'review-link';
@@ -46,6 +50,7 @@
         link.rel = 'noopener noreferrer';
         const source = new Map([
           ['yandex.ru', ['yandex.ico', 'Яндекс Карты']],
+          ['2gis.ru', ['2gis.png', '2ГИС']],
           ['monopolist-ndv.ru', ['monopolist.ico', 'Монополист']]
         ]).get(url.hostname.replace(/^www\./, ''));
         if (source) {
