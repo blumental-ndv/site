@@ -51,10 +51,11 @@ main>p {margin:0 auto 18px;text-wrap:balance;color:#c5cfdd}
     </div>
 <main>
 <div class="intro"><img src="photo.jpg" alt=""><div><strong>Ольга Блюменталь</strong><small>Санкт-Петербург и Ленинградская область</small></div></div>
-<h2>Помогу купить или продать квартиру</h2>
+<h2>Помогу купить, продать или сдать квартиру</h2>
 <div class="choices" role="group" aria-label="Что вы планируете?">
 <button aria-controls="buy" aria-pressed="true">Купить</button>
 <button aria-controls="sell" aria-pressed="false">Продать</button>
+<button aria-controls="rent" aria-pressed="false">Сдать</button>
 </div>
 <ol id="buy">
 <li><strong>Подберём квартиру</strong><p>Обсудим бюджет, район и сроки переезда. Отберу варианты и договорюсь о просмотрах.</p></li>
@@ -65,6 +66,11 @@ main>p {margin:0 auto 18px;text-wrap:balance;color:#c5cfdd}
 <li><strong>Определим цену</strong><p>Сравню вашу квартиру с похожими предложениями в районе. Предложу стартовую цену с учётом сроков продажи.</p></li>
 <li><strong>Подготовим квартиру к показам</strong><p>Подскажу, что стоит поправить перед съёмкой. Подготовлю объявление и организую показы.</p></li>
 <li><strong>Договоримся с покупателем</strong><p>Помогу провести переговоры, согласовать расчёты и зафиксировать в договоре сроки освобождения квартиры. Буду сопровождать сделку до передачи ключей покупателю.</p></li>
+</ol>
+<ol id="rent" hidden>
+<li><strong>Определим, за сколько сдать квартиру</strong><p>Посмотрю, сколько просят за похожие квартиры в вашем районе. Предложу цену с учётом ремонта, мебели и техники.</p></li>
+<li><strong>Найдём жильцов</strong><p>Подготовлю объявление, отвечу на вопросы будущих жильцов и организую показы. Кому сдать квартиру, решаете вы.</p></li>
+<li><strong>Заключим договор с нанимателем</strong><p>Помогу составить договор с учётом ваших интересов. При передаче квартиры опишем в акте её состояние и перечислим всё, что вы оставляете жильцам.</p></li>
 </ol>
 <h3>Обсудим вашу задачу?</h3>
 <p id="hint" aria-live="polite">Напишите, где ищете квартиру и на какой бюджет рассчитываете.</p>
@@ -109,14 +115,32 @@ main>p {margin:0 auto 18px;text-wrap:balance;color:#c5cfdd}
 <script>
 const choices = document.querySelectorAll('.choices button');
 const hint = document.getElementById('hint');
-const buyHint = hint.textContent;
-choices.forEach(button => button.addEventListener('click', () => {
+const heading = document.querySelector('main h3');
+const defaultHeading = heading.textContent;
+const hints = {
+    buy: hint.textContent,
+    sell: 'Напишите район, площадь квартиры и когда хотите её продать.',
+    rent: 'Напишите, в каком районе квартира, сколько в ней комнат и когда вы готовы её сдать. Подскажу, на какую сумму в месяц можно рассчитывать.'
+};
+function showService(service) {
     choices.forEach(option => {
-        option.setAttribute('aria-pressed', option === button);
-        document.getElementById(option.getAttribute('aria-controls')).hidden = option !== button;
+        const id = option.getAttribute('aria-controls');
+        option.setAttribute('aria-pressed', id === service);
+        document.getElementById(id).hidden = id !== service;
     });
-    hint.textContent = button.getAttribute('aria-controls') === 'buy' ? buyHint :
-        'Напишите район, площадь квартиры и когда хотите её продать.';
+    heading.textContent = service === 'rent' ? 'За сколько можно сдать вашу квартиру?' : defaultHeading;
+    hint.textContent = hints[service];
+}
+function readService() {
+    showService(location.hash === '#arenda' ? 'rent' : location.hash === '#sell' ? 'sell' : 'buy');
+}
+choices.forEach(button => button.addEventListener('click', () => {
+    const service = button.getAttribute('aria-controls');
+    const hash = service === 'rent' ? '#arenda' : service === 'sell' ? '#sell' : '';
+    history.replaceState(null, '', location.pathname + location.search + hash);
+    showService(service);
 }));
+window.addEventListener('hashchange', readService);
+readService();
 </script>
 </body></html>
